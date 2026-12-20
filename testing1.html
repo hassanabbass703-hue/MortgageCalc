@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage Calculator | Estimate Monthly Payment with Taxes &amp; Insurance</title>
+<meta name="description" content="Free mortgage calculator. Estimate your monthly payment including principal, interest, taxes, insurance, PMI, and HOA. See full amortization schedule.">
+<link rel="canonical" href="https://example.com/mortgage-calculator">
+<meta property="og:title" content="Mortgage Calculator | Estimate Monthly Payment with Taxes &amp; Insurance">
+<meta property="og:description" content="Free mortgage calculator. Estimate your monthly payment including principal, interest, taxes, insurance, PMI, and HOA. See full amortization schedule.">
+<meta property="og:type" content="website">
+<style>
+/* ===== Design Tokens ===== */
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f9fafb;
+  --text: #1a1a1a;
+  --text-secondary: #374151;
+  --muted: #6b7280;
+  --primary: #1a2b4a;
+  --primary-hover: #24375e;
+  --accent: #2e7d32;
+  --accent-light: #e8f5e9;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --ad-bg: #f9fafb;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.1);
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+  --space-6: 64px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --transition: 180ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ===== Reset ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ===== Accessibility ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  z-index: 1000;
+  text-decoration: none;
+  font-weight: 600;
+  transition: top var(--transition);
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* ===== Layout ===== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .container { padding: 0 var(--space-3); }
+}
+
+/* ===== Header ===== */
+header {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  background: rgba(255,255,255,.92);
+}
+header .site-name {
+  font-weight: 800;
+  font-size: 1.125rem;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header .site-name::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* ===== Hero ===== */
+.hero {
+  padding: var(--space-5) 0 var(--space-4);
+  text-align: center;
+  position: relative;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(26,43,74,.04), transparent 70%);
+  pointer-events: none;
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  position: relative;
+}
+.hero .subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--muted);
+  margin-top: var(--space-1);
+  position: relative;
+}
+.hero .trust-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--accent);
+  margin-top: var(--space-2);
+  font-weight: 600;
+  background: var(--accent-light);
+  padding: 6px 14px;
+  border-radius: 999px;
+  position: relative;
+}
+.hero .trust-note::before {
+  content: "✓";
+  font-weight: 800;
+}
+
+/* ===== Calculator Layout ===== */
+.calculator-section {
+  padding: var(--space-3) 0 var(--space-5);
+  scroll-margin-top: 80px;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .calc-grid {
+    grid-template-columns: 1.05fr 1fr;
+    gap: var(--space-3);
+  }
+}
+
+/* ===== Cards ===== */
+.card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-3);
+  transition: box-shadow var(--transition);
+}
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== Form ===== */
+.form-group {
+  margin-bottom: var(--space-2);
+}
+.form-group label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  gap: 8px;
+}
+.form-group label .hint {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-wrap .prefix,
+.input-wrap .suffix {
+  position: absolute;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  font-weight: 500;
+  pointer-events: none;
+  user-select: none;
+}
+.input-wrap .prefix { left: 12px; }
+.input-wrap .suffix { right: 12px; }
+
+.input-wrap input,
+.input-wrap select {
+  width: 100%;
+  padding: 11px 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.input-wrap input.has-prefix { padding-left: 28px; }
+.input-wrap input.has-suffix { padding-right: 32px; }
+
+.input-wrap input::-webkit-outer-spin-button,
+.input-wrap input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.input-wrap input:hover,
+.input-wrap select:hover {
+  border-color: #9ca3af;
+}
+
+.input-wrap input:focus,
+.input-wrap select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26,43,74,.12);
+  outline: none;
+}
+
+.input-wrap input:disabled {
+  background: #f3f4f6;
+  color: var(--muted);
+  cursor: not-allowed;
+  border-color: var(--border);
+}
+
+.input-wrap select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8.5L1.5 4h9z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+@media (min-width: 480px) {
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ===== Buttons ===== */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  padding: 10px 18px;
+  font-size: 0.9375rem;
+  font-family: inherit;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--bg-subtle);
+  border-color: #9ca3af;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 1px 2px rgba(26,43,74,.2);
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: 0 2px 6px rgba(26,43,74,.25);
+}
+
+/* ===== Results Panel ===== */
+.results-panel {
+  position: sticky;
+  top: 76px;
+}
+@media (max-width: 767px) {
+  .results-panel { position: static; }
+}
+
+.results-panel h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.results-panel h2::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.result-row:hover {
+  background: var(--bg-subtle);
+}
+.result-row .label {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.result-row .label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.result-row .value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.result-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--space-1) 0;
+}
+
+.result-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-2) 12px;
+  background: var(--accent-light);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-1);
+}
+.result-total .label {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.result-total .value {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.result-secondary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+.result-secondary:hover {
+  background: var(--bg-subtle);
+}
+.result-secondary .label {
+  color: var(--text-secondary);
+}
+.result-secondary .value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ===== Ad Slots ===== */
+.ad-slot {
+  background: var(--ad-bg);
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin: var(--space-4) 0;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ===== Amortization ===== */
+.amortization-section {
+  padding: var(--space-2) 0 var(--space-4);
+  scroll-margin-top: 80px;
+}
+
+details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+details summary {
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--primary);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  user-select: none;
+  transition: background var(--transition);
+  position: relative;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--primary);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+details[open] summary::before {
+  transform: rotate(90deg);
+}
+details summary:hover {
+  background: var(--bg-subtle);
+}
+
+.amortization-content {
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-x: auto;
+}
+
+.amort-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin-top: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.amort-table th,
+.amort-table td {
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.amort-table th {
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--bg-subtle);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  position: sticky;
+  top: 0;
+}
+.amort-table th:first-child,
+.amort-table td:first-child {
+  text-align: left;
+}
+.amort-table caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--primary);
+  padding: 16px 0 8px;
+}
+.amort-table tbody tr {
+  transition: background var(--transition);
+}
+.amort-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+.amort-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===== SEO Content ===== */
+.seo-content {
+  padding: var(--space-3) 0;
+}
+.seo-content h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: var(--space-5) 0 var(--space-2);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 80px;
+}
+.seo-content h2:first-child { margin-top: 0; }
+.seo-content h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: var(--space-3) 0 var(--space-1);
+  letter-spacing: -0.01em;
+}
+.seo-content p {
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+.seo-content ul, .seo-content ol {
+  margin: 0 0 var(--space-2) var(--space-3);
+  color: var(--text-secondary);
+}
+.seo-content li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.seo-content li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.seo-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: 0.9375rem;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.seo-content table th,
+.seo-content table td {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.seo-content table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.875rem;
+}
+.seo-content table td {
+  color: var(--text-secondary);
+}
+.seo-content a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 600;
+  transition: color var(--transition);
+}
+.seo-content a:hover {
+  color: var(--accent);
+}
+
+/* ===== FAQ ===== */
+.faq-section {
+  padding: var(--space-3) 0 var(--space-5);
+  scroll-margin-top: 80px;
+}
+.faq-section h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: var(--space-3);
+  letter-spacing: -0.02em;
+}
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) 0;
+}
+.faq-item:last-child { border-bottom: none; }
+.faq-item h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.4;
+}
+.faq-item h3::before {
+  content: "Q";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.faq-item p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  padding-left: 32px;
+}
+
+/* ===== Footer ===== */
+footer {
+  border-top: 1px solid var(--border);
+  padding: var(--space-4) 0;
+  margin-top: var(--space-4);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+  background: var(--bg-subtle);
+}
+footer p {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 767px) {
+  .card {
+    padding: var(--space-2);
+  }
+  .result-total .value {
+    font-size: 1.75rem;
+  }
+}
+
+/* ===== Print ===== */
+@media print {
+  header, footer, .ad-slot, .btn-row, .hero .trust-note,
+  .seo-content, .faq-section, .skip-link,
+  .site-name, .hero::before {
+    display: none !important;
+  }
+  body {
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .container {
+    max-width: 100%;
+    padding: 0;
+  }
+  .card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .calc-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .results-panel {
+    position: static;
+  }
+  .result-total {
+    background: #f0f0f0;
+  }
+  .result-total .value {
+    color: #000;
+    font-size: 16pt;
+  }
+  details {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  details[open] .amortization-content {
+    display: block;
+  }
+  .amort-table {
+    font-size: 8pt;
+  }
+  .amort-table th {
+    background: #eee;
+    color: #000;
+  }
+  .amort-table th, .amort-table td {
+    padding: 4px 6px;
+    border-color: #ccc;
+  }
+  .hero {
+    padding: 0 0 8px;
+  }
+  .hero h1 {
+    font-size: 18pt;
+    color: #000;
+  }
+  .calculator-section {
+    padding: 0;
+  }
+  .amortization-section {
+    padding: 12px 0 0;
+  }
+  a[href]::after {
+    content: "";
+  }
+}
+
+/* ===== Reduced Motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<a href="#calculator" class="skip-link">Skip to calculator</a>
+
+<header>
+  <div class="container">
+    <span class="site-name">MortgageCalc</span>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1>Mortgage Calculator</h1>
+      <p class="subtitle">Estimate your monthly payment in 30 seconds</p>
+      <p class="trust-note">Free. No signup. Updates instantly.</p>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section class="calculator-section" id="calculator" aria-labelledby="calculator-heading">
+      <h2 id="calculator-heading" class="sr-only">Mortgage payment calculator</h2>
+      <div class="calc-grid">
+
+        <!-- FORM -->
+        <div class="card">
+          <form id="mortgageForm" novalidate>
+            <div class="form-group">
+              <label for="homePrice">Home price <span class="hint">USD</span></label>
+              <div class="input-wrap">
+                <span class="prefix" aria-hidden="true">$</span>
+                <input type="number" id="homePrice" class="has-prefix" inputmode="decimal" step="1000" min="1000" value="350000" aria-label="Home price in dollars">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="downPayment">Down payment <span class="hint">USD</span></label>
+                <div class="input-wrap">
+                  <span class="prefix" aria-hidden="true">$</span>
+                  <input type="number" id="downPayment" class="has-prefix" inputmode="decimal" step="1000" min="0" value="70000" aria-label="Down payment in dollars">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="downPct">Down payment <span class="hint">%</span></label>
+                <div class="input-wrap">
+                  <input type="number" id="downPct" class="has-suffix" inputmode="decimal" step="1" min="0" max="100" value="20" aria-label="Down payment percentage">
+                  <span class="suffix" aria-hidden="true">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="loanTerm">Loan term</label>
+                <div class="input-wrap">
+                  <select id="loanTerm" aria-label="Loan term in years">
+                    <option value="15">15 years</option>
+                    <option value="20">20 years</option>
+                    <option value="30" selected>30 years</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="interestRate">Interest rate <span class="hint">APR %</span></label>
+                <div class="input-wrap">
+                  <input type="number" id="interestRate" class="has-suffix" inputmode="decimal" step="0.01" min="0" value="6.5" aria-label="Annual interest rate percentage">
+                  <span class="suffix" aria-hidden="true">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="propertyTax">Property tax <span class="hint">/ year</span></label>
+                <div class="input-wrap">
+                  <span class="prefix" aria-hidden="true">$</span>
+                  <input type="number" id="propertyTax" class="has-prefix" inputmode="decimal" step="100" min="0" value="3000" aria-label="Annual property tax in dollars">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="insurance">Home insurance <span class="hint">/ year</span></label>
+                <div class="input-wrap">
+                  <span class="prefix" aria-hidden="true">$</span>
+                  <input type="number" id="insurance" class="has-prefix" inputmode="decimal" step="100" min="0" value="1200" aria-label="Annual home insurance in dollars">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pmiRate">PMI rate <span class="hint">% of loan / yr</span></label>
+                <div class="input-wrap">
+                  <input type="number" id="pmiRate" class="has-suffix" inputmode="decimal" step="0.01" min="0" value="0.5" aria-label="Private mortgage insurance rate as percentage of loan per year">
+                  <span class="suffix" aria-hidden="true">%</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="hoa">HOA fees <span class="hint">/ month</span></label>
+                <div class="input-wrap">
+                  <span class="prefix" aria-hidden="true">$</span>
+                  <input type="number" id="hoa" class="has-prefix" inputmode="decimal" step="10" min="0" value="0" aria-label="Monthly HOA fees in dollars">
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" id="resetBtn">↺ Reset to defaults</button>
+              <button type="button" class="btn btn-primary" id="printBtn">⎙ Print / Save as PDF</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="card results-panel" aria-live="polite" id="resultsPanel">
+          <h2>Monthly Payment Breakdown</h2>
+          <div class="result-list" id="resultList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AD SLOT 1 -->
+    <div class="ad-slot" aria-hidden="true">
+      <!-- AD SLOT 1 -->
+      Advertisement
+    </div>
+
+    <!-- AMORTIZATION -->
+    <section class="amortization-section" aria-labelledby="amort-heading">
+      <h2 id="amort-heading" class="sr-only">Amortization schedule</h2>
+      <details id="amortDetails">
+        <summary>Amortization Schedule</summary>
+        <div class="amortization-content">
+          <table class="amort-table" id="monthlyTable">
+            <caption>First 12 Monthly Payments</caption>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Principal</th>
+                <th scope="col">Interest</th>
+                <th scope="col">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyBody"></tbody>
+          </table>
+
+          <table class="amort-table" id="yearlyTable">
+            <caption>Yearly Summary</caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                <th scope="col">Principal Paid</th>
+                <th scope="col">Interest Paid</th>
+                <th scope="col">Remaining Balance</th>
+              </tr>
+            </thead>
+            <tbody id="yearlyBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- SEO CONTENT -->
+    <section class="seo-content">
+      <h2>How to use this mortgage calculator</h2>
+      <p>This free mortgage calculator gives you a realistic monthly payment estimate in under 30 seconds. Enter your home price, down payment, loan term, and interest rate, and the calculator immediately shows your principal and interest, property taxes, insurance, PMI, and HOA fees. Adjust any field and the results update live — no submit button, no page reload, no signup. The tool is designed for clarity: every line item is visible, the total monthly payment is highlighted, and a full amortization schedule sits below so you can see exactly where your money goes over the life of the loan.</p>
+      <p>Start with the home price and down payment. The down payment dollar amount and percentage stay in sync automatically — change one and the other updates. Then set your loan term (15, 20, or 30 years), interest rate, and any recurring costs like property tax, insurance, and HOA. The results panel on the right (or below on mobile) recalculates on every keystroke, so you can compare scenarios quickly and confidently.</p>
+
+      <h2>What is included in a monthly mortgage payment</h2>
+      <p>A monthly mortgage payment is more than just principal and interest. Lenders and homeowners typically refer to the full payment as <strong>PITI</strong> — principal, interest, taxes, and insurance. Understanding each component helps you budget accurately and avoid surprises.</p>
+      <ul>
+        <li><strong>Principal</strong> — the amount you borrow. Each payment reduces your loan balance.</li>
+        <li><strong>Interest</strong> — the cost of borrowing, calculated as a percentage of the remaining balance. Early payments are interest-heavy; later payments shift toward principal.</li>
+        <li><strong>Property taxes</strong> — annual taxes collected by your local government, usually escrowed and paid monthly.</li>
+        <li><strong>Home insurance</strong> — annual premiums for homeowner's coverage, also typically escrowed.</li>
+      </ul>
+      <p>If your down payment is less than 20%, you'll also pay <strong>PMI</strong> (private mortgage insurance), which protects the lender if you default. HOA fees apply if your home belongs to a homeowners association. This <strong>mortgage calculator with taxes</strong> and insurance accounts for all of these so your estimate matches what you'll actually pay each month.</p>
+
+      <h2>How down payment affects your payment</h2>
+      <p>Your down payment has two major effects. First, it reduces the loan amount, which lowers your principal and interest. Second, it determines whether you pay PMI. The magic threshold is <strong>20%</strong>: put down 20% or more and PMI is removed entirely — the calculator automatically disables the PMI field and shows $0. Below 20%, PMI is calculated as a percentage of the loan per year and spread across your monthly payments.</p>
+      <p>For example, on a $350,000 home, a 20% down payment ($70,000) means a
